@@ -1,0 +1,30 @@
+blueprint:
+  name: AWTRIX Apps Dropdown
+  description: "Populate input_select.awtrix_apps with app names from the AWTRIX device."
+  domain: automation
+  input:
+    awtrix_ip:
+      name: AWTRIX IP Address
+      description: "IP address of your AWTRIX device."
+      selector:
+        text:
+
+mode: single
+
+trigger:
+  - platform: time_pattern
+    minutes: "/1"
+
+variables:
+  ip: !input awtrix_ip
+
+action:
+  - variables:
+      apps: >
+        {% set url = 'http://' ~ ip ~ '/api/apps' %}
+        {{ (states('sensor.awtrix_apps_raw') | from_json(default={})) | list }}
+  - service: input_select.set_options
+    target:
+      entity_id: input_select.awtrix_apps
+    data:
+      options: "{{ apps }}"
